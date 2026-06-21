@@ -1,0 +1,48 @@
+Now that your website is live and secure, updating your code to track analytics and connect your business is straightforward. Since you are using PM2, you can safely update your files, pull down changes, and deploy updates with zero downtime. [1, 2] 
+Here is the blueprint to get your tracking tools and code updates deployed:
+## 1. Set Up Google Search Console & Analytics
+To submit your website to Google and track visitors, you need to add small verification snippets to your project. [3, 4] 
+
+* Google Search Console (SEO Tracking):
+1. Go to the [Google Search Console](https://search.google.com/search-console/about).
+   2. Add your property using your live domain: https://jlsecurityservices.com.
+   3. Choose the HTML Tag or HTML File verification method. [5, 6, 7] 
+* Google Analytics (Visitor Analytics):
+1. Create a Google Analytics 4 (GA4) property.
+   2. Copy your unique global tracking snippet (the gtag.js script block). [8, 9, 10, 11, 12] 
+
+## 2. Inject Tracking Codes into Your Project
+You need to place these Google snippets inside the primary layout file of your Node.js app so they load on every single page.
+
+   1. Locate your main HTML/View file: Depending on how your Node.js application is structured, look for your master template file. It is usually inside a views, public, or components folder:
+   * Native HTML/EJS: nano ~/jlsecurity/views/layout.ejs (or index.html)
+      * React/Next.js: nano ~/jlsecurity/src/pages/_document.js (or layout.js)
+   2. Paste the Snippets: Place the Google Tracking and Verification scripts directly inside the <head> ... </head> tags of that file.
+   3. Save and close the file (Ctrl+O, Enter, Ctrl+X).
+
+## 3. Deploy and Apply Code Updates Smoothly
+Whenever you modify your files—whether you are pasting analytics snippets directly on the server or pushing major features from your local development environment—you must reload the process so [Node.js](https://nodejs.org/en) serves the updated code. [13] 
+
+* If editing code directly on the server:
+Simply tell PM2 to perform a graceful reload after saving your files:
+
+pm2 reload jlsecurity
+
+* If pushing updates from your local computer via Git (Recommended):
+If you keep your source code in [GitHub](https://github.com/) or GitLab, you don't have to code in the server terminal. Just run this sequence on your DigitalOcean Droplet whenever you push a local update:
+
+cd ~/jlsecurity
+git pull origin main
+npm install             # Run if you added any new npm tracking packages
+pm2 reload jlsecurity
+
+
+## 4. Link Your Website to Your Business Profile
+To optimize your local SEO visibility and ensure Google knows jlsecurityservices.com belongs to your commercial operations:
+
+   1. Log into your [Google Business Profile](https://business.google.com/create) (formerly Google My Business).
+   2. Edit your business information profile.
+   3. Find the Website field and change it from blank (or your social media link) to your exact, encrypted domain: https://jlsecurityservices.com.
+   4. Submit your Sitemap (usually found at https://jlsecurityservices.com) inside your newly verified Google Search Console dashboard. [14, 15, 16, 17] 
+
+If you aren't sure where your head tags are hidden, let me know what template engine or framework you used (like EJS, Handlebars, or plain HTML) to build your frontend!

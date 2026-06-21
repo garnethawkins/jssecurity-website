@@ -1,0 +1,14 @@
+To track visitors on your website, you need to use Google Analytics 4 (GA4). This involves creating a free account with Google, getting a "Measurement ID," and pasting a small block of code into the <head> section of every page on your website.
+
+Step 1: Get your Tracking Code
+Go to analytics.google.com.
+Log in and click Start measuring.
+Create an account (enter "L & J Integrated Security").
+Create a property (enter your website name, timezone, and currency).
+Choose Web as the platform.
+Enter your website URL (e.g., www.ljintegratedsecurity.com.au) and stream name.
+Once created, you will see a Measurement ID that looks like G-XXXXXXXXXX. Copy this ID.
+Step 2: Add the Code to your HTML files
+You need to paste the Google Analytics script immediately after the opening <head> tag on every HTML page.
+
+Step 2:update analytics code(measurement ID) on each html file

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Replace with your actual domain when live
+Sitemap: https://www.ljintegratedsecurity.com.au/sitemap.xml

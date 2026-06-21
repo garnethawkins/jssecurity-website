@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Contact L & J Integrated Security for quotes on patrols, guards, and alarm response in Leeton NSW. Call 0478 098 538 or email us today.">
+    <title>Contact Us | L & J Integrated Security</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <style>
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 3000; }
+        .modal { background: var(--color-white); padding: 2rem; border-radius: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.2); text-align: center; max-width: 400px; width: 90%; }
+        .modal h3 { color: var(--color-primary); margin-top: 0; }
+        .modal button { margin-top: 15px; }
+    </style>
+</head>
+<body>
+    <div id="menu-overlay"></div>
+    <header id="top-header">
+        <div class="container header-content">
+            <div class="logo-area">
+                <a href="index.html" style="text-decoration: none; color: inherit;">
+                    <h1>L & J Integrated Security</h1>
+                    <p class="tagline">Professional. Reliable. Local.</p>
+                </a>
+            </div>
+            <nav id="main-nav">
+                <button class="menu-toggle" aria-expanded="false" aria-controls="nav-list">
+                    &#9776; Menu
+                </button>
+                <ul id="nav-list" data-visible="false">
+                    <li class="nav-list-item"><a href="index.html">Home</a></li>
+                    <li class="nav-list-item"><a href="about.html">About Us</a></li> 
+                    <li class="nav-list-item"><a href="services.html">Services</a></li>
+                    <li class="nav-list-item"><a href="coverage.html">Coverage</a></li>
+                    <li class="nav-list-item"><a href="careers.html">Careers</a></li>
+                    <li class="nav-list-item"><a href="faq.html">FAQ</a></li>
+                    <li class="nav-list-item"><a href="contact.html">Contact Us</a></li> 
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section id="contact" class="content-section contact-section">
+            <div class="container">
+                <h2 class="section-title">Contact Us </h2>
+                <div class="contact-form-area">
+                    <h3>Need a Quote or Have a Question? </h3>
+                    <form action="#" method="POST" class="contact-form" id="contact-form">
+                        <div class="form-group">
+                            <label for="name">Name </label>
+                            <input type="text" id="name" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="business">Business / Organisation </label>
+                            <input type="text" id="business" name="business">
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email </label>
+                            <input type="email" id="email" name="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone </label>
+                            <input type="tel" id="phone" name="phone">
+                        </div>
+                        <div class="form-group">
+                            <label for="service-type">Service Type (Dropdown) </label>
+                            <select id="service-type" name="service-type">
+                                <option value="" disabled selected>Select a Service</option>
+                                <option value="patrols">Patrols </option>
+                                <option value="alarm-response">Alarm Response </option>
+                                <option value="static-guard">Static Guard </option>
+                                <option value="cash-in-transit">Cash in Transit </option>
+                                <option value="other">Other </option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="message">Message </label>
+                            <textarea id="message" name="message" rows="5" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary" id="submit-btn">Send Enquiry</button>
+                    </form>
+                </div>
+
+                <div class="contact-details">
+                    <div class="details-card">
+                        <h4>L & J Integrated Security </h4>
+                        <p>📍 **Address:** 35 Brisbane Street, Leeton NSW 2705 </p>
+                        <p>📞 **Phone:** <a href="tel:0478098538">0478 098 538</a> </p>
+                        <p>✉️ **Email:** <a href="mailto:ljservices@outlook.com.au">ljservices@outlook.com.au</a> </p>
+                    </div>
+                    <div class="operating-hours">
+                        <h4>Operating Hours: </h4>
+                        <p>Available **24/7** for contracted patrols and alarm response </p>
+                        <p>Office enquiries: **Mon–Fri 9:00 AM – 4:00 PM** </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="main-footer">
+        <div class="container footer-content">
+            <p>&copy; 2025 L & J Integrated Security | ABN 42 534 291 210 </p>
+            <p>NSW Master Licence 000102457 | Based in Leeton, NSW </p>
+            <p class="license-note">All staff individually licensed by the NSW Police Force – Security Licensing & Enforcement Directorate (SLED). </p>
+            <!-- <div class="footer-links"> <a href="coverage.html#compliance">Compliance & Safety</a> </div> -->
+        </div>
+    </footer>
+
+    <!-- Success Modal -->
+    <div id="success-modal" class="modal-overlay">
+        <div class="modal">
+            <h3>Message Sent!</h3>
+            <p>Thank you for contacting us. We will get back to you shortly.</p>
+            <button class="btn btn-primary" onclick="closeModal()">Close</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        const contactForm = document.getElementById('contact-form');
+        const submitBtn = document.getElementById('submit-btn');
+        const modal = document.getElementById('success-modal');
+
+        function closeModal() {
+            modal.style.display = 'none';
+        }
+
+        if (contactForm && submitBtn) {
+            contactForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                submitBtn.innerText = 'Sending...';
+                submitBtn.style.opacity = '0.7';
+                submitBtn.style.cursor = 'wait';
+                submitBtn.style.pointerEvents = 'none';
+
+                const formData = new URLSearchParams(new FormData(contactForm));
+
+                fetch('/api/contact', {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    body: formData
+                })
+                .then(response => {
+                    if (response.ok) return response.json();
+                    throw new Error('Network response was not ok.');
+                })
+                .then(data => {
+                    modal.style.display = 'flex';
+                    contactForm.reset();
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('There was an error sending your message. Please try again.');
+                })
+                .finally(() => {
+                    submitBtn.innerText = 'Send Enquiry';
+                    submitBtn.style.opacity = '1';
+                    submitBtn.style.cursor = 'pointer';
+                    submitBtn.style.pointerEvents = 'auto';
+                });
+            });
+        }
+    </script>
+</body>
+</html>

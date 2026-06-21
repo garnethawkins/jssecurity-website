@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard - JS Security</title>
+    <style>
+        /* Reset & Base */
+        :root {
+            --primary: #004c99;
+            --secondary: #ffc107;
+            --dark: #333;
+            --light: #f4f4f4;
+            --white: #fff;
+            --danger: #dc3545;
+            --success: #28a745;
+        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #eef2f5; margin: 0; padding: 0; color: var(--dark); }
+        
+        /* Layout */
+        .dashboard-header { background: var(--primary); color: var(--white); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .dashboard-header h1 { margin: 0; font-size: 1.5rem; }
+        .logout-btn { color: var(--white); text-decoration: none; border: 1px solid rgba(255,255,255,0.5); padding: 5px 15px; border-radius: 4px; transition: background 0.3s; }
+        .logout-btn:hover { background: rgba(255,255,255,0.1); }
+
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+        
+        /* Sections */
+        .section-card { background: var(--white); border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); padding: 2rem; margin-bottom: 2rem; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 2px solid #f0f0f0; padding-bottom: 1rem; }
+        .section-header h2 { margin: 0; color: var(--primary); }
+
+        /* Buttons */
+        .btn { padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-size: 0.9rem; transition: opacity 0.2s; }
+        .btn:hover { opacity: 0.9; }
+        .btn-primary { background: var(--primary); color: var(--white); }
+        .btn-secondary { background: #6c757d; color: var(--white); }
+        .btn-danger { background: var(--danger); color: var(--white); }
+        .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+
+        /* Services Grid */
+        .services-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+        .service-card { border: 1px solid #eee; border-radius: 6px; padding: 1.5rem; background: #fafafa; position: relative; display: flex; flex-direction: column; }
+        .service-card h3 { margin-top: 0; color: var(--dark); }
+        .service-card p { flex-grow: 1; color: #555; font-size: 0.95rem; }
+        .service-actions { margin-top: 1rem; display: flex; gap: 10px; justify-content: flex-end; border-top: 1px solid #eee; padding-top: 10px; }
+
+        /* Content Grid */
+        .content-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+        .content-card { background: var(--white); border: 1px solid #eee; border-radius: 6px; padding: 1.5rem; display: flex; flex-direction: column; box-shadow: 0 2px 5px rgba(0,0,0,0.02); transition: transform 0.2s; }
+        .content-card:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .content-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .content-title { font-weight: 600; color: var(--primary); text-transform: capitalize; }
+        .content-preview { flex-grow: 1; color: #555; font-size: 0.9rem; margin-bottom: 15px; white-space: pre-wrap; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; }
+        .content-actions { text-align: right; margin-top: auto; }
+        .badge { display: inline-block; padding: 3px 8px; border-radius: 12px; font-size: 0.75rem; background: #e2e6ea; color: #666; }
+
+        /* Modals */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 1000; }
+        .modal-overlay.active { display: flex; }
+        .modal { background: var(--white); padding: 2rem; border-radius: 8px; width: 100%; max-width: 500px; box-shadow: 0 5px 15px rgba(0,0,0,0.2); animation: slideDown 0.3s ease; max-height: 90vh; overflow-y: auto; }
+        @keyframes slideDown { from { transform: translateY(-20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        .modal-header h3 { margin: 0; }
+        .close-modal { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #999; }
+        
+        /* Forms */
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 500; }
+        .form-group input, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; font-family: inherit; }
+        .form-group textarea { resize: vertical; }
+        .form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 1.5rem; }
+
+        /* Tabs for Content */
+        .tabs { display: flex; gap: 10px; margin-bottom: 1rem; border-bottom: 1px solid #ddd; padding-bottom: 10px; overflow-x: auto; }
+        .tab-btn { background: none; border: none; padding: 8px 16px; cursor: pointer; border-radius: 20px; font-weight: 500; color: #666; }
+        .tab-btn.active { background: var(--primary); color: var(--white); }
+        .code-font { font-family: 'Consolas', 'Monaco', 'Courier New', monospace; font-size: 0.9rem; white-space: pre; }
+
+        /* JSON Editor */
+        .json-item { background: #f8f9fa; border: 1px solid #e9ecef; padding: 15px; margin-bottom: 10px; border-radius: 4px; position: relative; }
+        .json-item .remove-btn { position: absolute; top: 10px; right: 10px; padding: 2px 8px; font-size: 0.8rem; }
+        .json-field { margin-bottom: 10px; }
+        .json-field label { display: block; font-size: 0.85rem; color: #666; margin-bottom: 3px; font-weight: 600; }
+        .json-field input, .json-field textarea { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-family: inherit; }
+    </style>
+</head>
+<body>
+    <header class="dashboard-header">
+        <h1>Admin Dashboard</h1>
+        <a href="/logout" class="logout-btn">Logout</a>
+    </header>
+
+    <div class="container">
+        <!-- Website Content Section -->
+        <div class="section-card">
+            <div class="section-header">
+                <h2>Website Content</h2>
+                <button id="add-service-btn" class="btn btn-primary" onclick="openServiceModal()" style="display:none;">+ Add New Service</button>
+            </div>
+            <div id="content-tabs" class="tabs">
+                <!-- Tabs injected here -->
+            </div>
+            <div id="content-list">
+                <p>Loading content...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Service Modal -->
+    <div id="service-modal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="service-modal-title">Add Service</h3>
+                <button class="close-modal" onclick="closeModal('service-modal')">&times;</button>
+            </div>
+            <form id="service-form" action="/api/services" method="POST">
+                <input type="hidden" name="id" id="service-id">
+                <div class="form-group">
+                    <label for="service-title">Title</label>
+                    <input type="text" id="service-title" name="title" required>
+                </div>
+                <div class="form-group">
+                    <label for="service-desc">Description</label>
+                    <textarea id="service-desc" name="description" rows="4" required></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('service-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="service-submit-btn">Save Service</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Content Modal -->
+    <div id="content-modal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Edit Content</h3>
+                <button class="close-modal" onclick="closeModal('content-modal')">&times;</button>
+            </div>
+            <form id="content-form" action="/api/content/update" method="POST">
+                <input type="hidden" name="page_name" id="content-page">
+                <input type="hidden" name="section_key" id="content-key">
+                
+                <div class="form-group">
+                    <label>Page</label>
+                    <input type="text" id="content-page-display" disabled style="background: #f9f9f9;">
+                </div>
+                <div class="form-group">
+                    <label>Section Key</label>
+                    <input type="text" id="content-key-display" disabled style="background: #f9f9f9;">
+                </div>
+                <div class="form-group">
+                    <label for="content-value">Content <small id="content-type-badge" class="badge"></small></label>
+                    <textarea id="content-value" name="content_value" rows="6"></textarea>
+                    <input type="file" id="content-file" name="content_file" style="display:none;">
+                    <div id="json-editor-container" style="display:none;">
+                        <div id="json-list"></div>
+                        <button type="button" class="btn btn-sm btn-secondary" id="add-json-btn" style="margin-top:5px;">+ Add Item</button>
+                    </div>
+                    <div id="image-preview-container" style="display:none; margin-top:10px;">
+                        <p style="font-size:0.9rem; margin-bottom:5px;">Current Image:</p>
+                        <img id="image-preview" src="" style="max-width: 100%; max-height: 150px; border: 1px solid #ddd; border-radius: 4px;">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('content-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Content</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let allServices = [];
+        let allContent = [];
+        let activeTab = 'Services';
+        
+        // Schemas for known JSON content
+        const jsonSchemas = {
+            'values': { type: 'object', fields: [{key:'title', label:'Title'}, {key:'desc', label:'Description', input:'textarea'}] },
+            'testimonials': { type: 'object', fields: [{key:'quote', label:'Quote', input:'textarea'}, {key:'author', label:'Author'}] },
+            'questions': { type: 'object', fields: [{key:'q', label:'Question'}, {key:'a', label:'Answer', input:'textarea'}] },
+            'default': { type: 'string', label: 'Item Text' }
+        };
+
+        // Fetch Services
+        function loadServices() {
+            fetch('/api/services')
+                .then(res => res.json())
+                .then(data => {
+                    allServices = data;
+                    if (activeTab === 'Services') renderServices();
+                });
+        }
+
+        // Fetch Content
+        function loadContent() {
+            fetch('/api/content')
+                .then(res => res.json())
+                .then(data => {
+                    allContent = data;
+                    renderContentTabs();
+                    if (activeTab !== 'Services') renderContentTable();
+                });
+        }
+
+        function renderContentTabs() {
+            const dynamicPages = [...new Set(allContent.map(item => item.page_name))].filter(p => p !== 'services');
+            const pages = ['Services', ...dynamicPages];
+            const tabsContainer = document.getElementById('content-tabs');
+            tabsContainer.innerHTML = '';
+            
+            if (!pages.includes(activeTab)) activeTab = 'Services';
+
+            pages.forEach(page => {
+                const btn = document.createElement('button');
+                btn.className = `tab-btn ${page === activeTab ? 'active' : ''}`;
+                btn.innerText = page.charAt(0).toUpperCase() + page.slice(1);
+                btn.onclick = () => {
+                    activeTab = page;
+                    renderContentTabs();
+                    if (activeTab === 'Services') {
+                        renderServices();
+                    } else {
+                        renderContentTable();
+                    }
+                };
+                tabsContainer.appendChild(btn);
+            });
+        }
+
+        function renderServices() {
+            const container = document.getElementById('content-list');
+            const addBtn = document.getElementById('add-service-btn');
+            
+            addBtn.style.display = 'block';
+            container.innerHTML = '';
+
+            let html = '';
+
+            if (allServices.length === 0) {
+                html += '<p>No services found.</p>';
+            } else {
+                html += '<div class="services-grid">';
+                allServices.forEach(service => {
+                    html += `
+                        <div class="service-card">
+                            <h3>${escapeHtml(service.title)}</h3>
+                            <p>${escapeHtml(service.description)}</p>
+                            <div class="service-actions">
+                                <button class="btn btn-sm btn-secondary" onclick="openServiceModal('${service.id}')">Edit</button>
+                                <form action="/api/services/delete" method="POST" onsubmit="return confirm('Delete this service?');" style="margin:0;">
+                                    <input type="hidden" name="id" value="${service.id}">
+                                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+            }
+
+            // Append 'services' page content (e.g. additional services)
+            const serviceContent = allContent.filter(item => item.page_name === 'services');
+            if (serviceContent.length > 0) {
+                html += '<h3 style="margin-top: 30px; border-top: 1px solid #eee; padding-top: 20px;">Additional Page Content</h3>';
+                html += '<div class="content-grid">';
+                
+                serviceContent.forEach(item => {
+                    let preview;
+                    if (item.content_type === 'image') {
+                        preview = `<img src="${item.content_value}" style="max-height: 100px; max-width: 100%; object-fit: contain;">`;
+                    } else if (item.content_type === 'json') {
+                        try {
+                            const parsed = JSON.parse(item.content_value);
+                            const count = Array.isArray(parsed) ? parsed.length : Object.keys(parsed).length;
+                            preview = `<span class="badge" style="background:#eef; color:#333;">JSON Data (${count} items)</span>`;
+                        } catch (e) {
+                            preview = `<span class="badge" style="background:#fee; color:#a00;">Invalid JSON</span>`;
+                        }
+                    } else {
+                        preview = (item.content_value.length > 100 ? escapeHtml(item.content_value.substring(0, 100)) + '...' : escapeHtml(item.content_value));
+                    }
+                    
+                    const title = item.section_key.replace(/_/g, ' ');
+
+                    html += `
+                        <div class="content-card">
+                            <div class="content-header">
+                                <span class="content-title">${title}</span>
+                                <span class="badge">${item.content_type}</span>
+                            </div>
+                            <div class="content-preview">${preview}</div>
+                            <div class="content-actions">
+                                <button class="btn btn-sm btn-primary" onclick="openContentModal('${item.page_name}', '${item.section_key}')">Edit</button>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+            }
+
+            container.innerHTML = html;
+        }
+
+        function renderContentTable() {
+            const container = document.getElementById('content-list');
+            const addBtn = document.getElementById('add-service-btn');
+            
+            addBtn.style.display = 'none';
+            const filtered = allContent.filter(item => item.page_name === activeTab);
+            
+            if (filtered.length === 0) {
+                container.innerHTML = '<p>No content for this page.</p>';
+                return;
+            }
+
+            let html = '<div class="content-grid">';
+            
+            filtered.forEach(item => {
+                let preview;
+                if (item.content_type === 'image') {
+                    preview = `<img src="${item.content_value}" style="max-height: 100px; max-width: 100%; object-fit: contain;">`;
+                } else if (item.content_type === 'json') {
+                    try {
+                        const parsed = JSON.parse(item.content_value);
+                        const count = Array.isArray(parsed) ? parsed.length : Object.keys(parsed).length;
+                        preview = `<span class="badge" style="background:#eef; color:#333;">JSON Data (${count} items)</span>`;
+                    } catch (e) {
+                        preview = `<span class="badge" style="background:#fee; color:#a00;">Invalid JSON</span>`;
+                    }
+                } else {
+                    preview = (item.content_value.length > 100 ? escapeHtml(item.content_value.substring(0, 100)) + '...' : escapeHtml(item.content_value));
+                }
+                
+                const title = item.section_key.replace(/_/g, ' ');
+
+                html += `
+                    <div class="content-card">
+                        <div class="content-header">
+                            <span class="content-title">${title}</span>
+                            <span class="badge">${item.content_type}</span>
+                        </div>
+                        <div class="content-preview">${preview}</div>
+                        <div class="content-actions">
+                            <button class="btn btn-sm btn-primary" onclick="openContentModal('${item.page_name}', '${item.section_key}')">Edit</button>
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        // Modals
+        function openServiceModal(id = null) {
+            const modal = document.getElementById('service-modal');
+            const form = document.getElementById('service-form');
+            const modalTitle = document.getElementById('service-modal-title');
+            const btn = document.getElementById('service-submit-btn');
+
+            if (id) {
+                const service = allServices.find(s => s.id == id);
+                if (!service) return;
+
+                modalTitle.innerText = 'Edit Service';
+                form.action = '/api/services/update';
+                document.getElementById('service-id').value = service.id;
+                document.getElementById('service-title').value = service.title;
+                document.getElementById('service-desc').value = service.description;
+                btn.innerText = 'Update Service';
+            } else {
+                modalTitle.innerText = 'Add New Service';
+                form.action = '/api/services';
+                document.getElementById('service-id').value = '';
+                document.getElementById('service-title').value = '';
+                document.getElementById('service-desc').value = '';
+                btn.innerText = 'Add Service';
+            }
+            modal.classList.add('active');
+        }
+
+        function openContentModal(page, key) {
+            const item = allContent.find(i => i.page_name === page && i.section_key === key);
+            if (!item) return;
+
+            const modal = document.getElementById('content-modal');
+            const form = document.getElementById('content-form');
+            const textarea = document.getElementById('content-value');
+            const fileInput = document.getElementById('content-file');
+            const imgContainer = document.getElementById('image-preview-container');
+            const imgPreview = document.getElementById('image-preview');
+            const jsonContainer = document.getElementById('json-editor-container');
+            const jsonList = document.getElementById('json-list');
+            const addJsonBtn = document.getElementById('add-json-btn');
+
+            document.getElementById('content-page').value = item.page_name;
+            document.getElementById('content-key').value = item.section_key;
+            document.getElementById('content-page-display').value = item.page_name;
+            document.getElementById('content-key-display').value = item.section_key;
+            document.getElementById('content-type-badge').innerText = item.content_type;
+            
+            // Reset visibility
+            textarea.style.display = 'block';
+            fileInput.style.display = 'none';
+            imgContainer.style.display = 'none';
+            jsonContainer.style.display = 'none';
+            form.enctype = 'application/x-www-form-urlencoded';
+            textarea.classList.remove('code-font');
+
+            if (item.content_type === 'image') {
+                textarea.style.display = 'none';
+                fileInput.style.display = 'block';
+                imgContainer.style.display = 'block';
+                imgPreview.src = item.content_value;
+                form.enctype = 'multipart/form-data';
+            } else if (item.content_type === 'json') {
+                textarea.style.display = 'none';
+                jsonContainer.style.display = 'block';
+                
+                let data = [];
+                try { data = JSON.parse(item.content_value); } catch(e) { data = []; }
+                
+                const schema = jsonSchemas[key] || jsonSchemas['default'];
+                
+                // Render existing items
+                jsonList.innerHTML = '';
+                if (Array.isArray(data)) {
+                    data.forEach(val => appendJsonItem(val, schema, jsonList));
+                }
+
+                // Setup Add Button
+                addJsonBtn.onclick = () => {
+                    const emptyVal = schema.type === 'object' ? {} : '';
+                    appendJsonItem(emptyVal, schema, jsonList);
+                };
+
+            } else {
+                textarea.value = item.content_value;
+            }
+
+            modal.classList.add('active');
+        }
+
+        function appendJsonItem(value, schema, container) {
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'json-item';
+            
+            // Remove Button
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'btn btn-danger remove-btn';
+            removeBtn.innerText = 'Remove';
+            removeBtn.onclick = () => itemDiv.remove();
+            itemDiv.appendChild(removeBtn);
+
+            if (schema.type === 'string') {
+                const field = document.createElement('div');
+                field.className = 'json-field';
+                field.innerHTML = `<label>${schema.label}</label><input type="text" class="json-input" value="${escapeHtml(value)}">`;
+                itemDiv.appendChild(field);
+            } else if (schema.type === 'object') {
+                schema.fields.forEach(f => {
+                    const field = document.createElement('div');
+                    field.className = 'json-field';
+                    const val = value[f.key] || '';
+                    const inputHtml = f.input === 'textarea' 
+                        ? `<textarea class="json-input" data-key="${f.key}" rows="2">${escapeHtml(val)}</textarea>`
+                        : `<input type="text" class="json-input" data-key="${f.key}" value="${escapeHtml(val)}">`;
+                    
+                    field.innerHTML = `<label>${f.label}</label>${inputHtml}`;
+                    itemDiv.appendChild(field);
+                });
+            }
+            
+            container.appendChild(itemDiv);
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal-overlay')) {
+                event.target.classList.remove('active');
+            }
+        }
+
+        // Validate JSON on submit
+        document.getElementById('content-form').addEventListener('submit', function(e) {
+            const type = document.getElementById('content-type-badge').innerText;
+            if (type === 'json') {
+                const list = document.getElementById('json-list');
+                const items = [];
+                const key = document.getElementById('content-key').value;
+                const schema = jsonSchemas[key] || jsonSchemas['default'];
+
+                // Gather data from DOM
+                list.querySelectorAll('.json-item').forEach(itemDiv => {
+                    if (schema.type === 'string') {
+                        const val = itemDiv.querySelector('input').value;
+                        items.push(val);
+                    } else {
+                        const obj = {};
+                        itemDiv.querySelectorAll('.json-input').forEach(input => {
+                            obj[input.getAttribute('data-key')] = input.value;
+                        });
+                        items.push(obj);
+                    }
+                });
+
+                document.getElementById('content-value').value = JSON.stringify(items);
+            }
+        });
+
+        // Init
+        loadServices();
+        loadContent();
+    </script>
+</body>
+</html>

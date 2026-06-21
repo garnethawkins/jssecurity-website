@@ -1,0 +1,33 @@
+To submit your sitemap to Google Search Console (GSC), your website must first be live on the internet (hosted on a domain like ljintegratedsecurity.com.au). Google cannot access your local computer (localhost).
+
+Once your site is live, follow these steps:
+
+Step 1: Set up Google Search Console
+Go to Google Search Console.
+Log in with your Google account.
+Click "Add property" (top left dropdown).
+Enter your domain (e.g., https://www.ljintegratedsecurity.com.au) under "URL prefix" and click Continue.
+
+Step 2: Verify Ownership
+Google needs to prove you own the site. There are two easy ways to do this with your current setup:
+
+Option A: HTML File Upload (Recommended)
+
+Download the HTML verification file provided by Google (e.g., google12345.html).
+Save this file into your project folder: e:\users\Desktop\jlsecurity website\.
+Deploy/Restart your server.
+Your server.js is already written to automatically serve this file.
+Click Verify in the Google Search Console dashboard.
+
+
+Option B: HTML Tag If you prefer to copy the code tag provided by Google, you can paste it into your index.html. Here is where it should go:
+
+
+Step 3: Submit the Sitemap
+Once verified:
+
+Look at the menu on the left side of the Google Search Console dashboard.
+Click on Sitemaps.
+In the "Add a new sitemap" box, type sitemap.xml.
+Click Submit.
+Google will now see "Success" and will periodically read this file to find all your pages (/services.html, /contact.html, etc.) and list them in search results.

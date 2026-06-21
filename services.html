@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Services - L & J Integrated Security</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+</head>
+<body>
+    <div id="menu-overlay"></div>
+    <header id="top-header">
+        <div class="container header-content">
+            <a href="index.html" style="text-decoration: none; color: inherit;">
+                <div class="logo-area">
+                    <h1>L & J Integrated Security</h1>
+                    <p class="tagline">Professional. Reliable. Local.</p>
+                </div>
+            </a>
+            <nav id="main-nav">
+                <button class="menu-toggle" aria-expanded="false" aria-controls="nav-list">
+                    &#9776; Menu
+                </button>
+                <ul id="nav-list" data-visible="false">
+                    <li class="nav-list-item"><a href="index.html">Home</a></li>
+                    <li class="nav-list-item"><a href="about.html">About Us</a></li>
+                    <li class="nav-list-item"><a href="services.html">Services</a></li>
+                    <li class="nav-list-item"><a href="coverage.html">Coverage</a></li>
+                    <li class="nav-list-item"><a href="careers.html">Careers</a></li>
+                    <li class="nav-list-item"><a href="faq.html">FAQ</a></li>
+                    <li class="nav-list-item"><a href="contact.html">Contact Us</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="content-section">
+            <div class="container">
+                <h2 class="section-title">Our Services</h2>
+                
+                <div id="services-grid" class="services-grid">
+                    <!-- Services will be loaded here dynamically -->
+                    <p style="text-align:center; width:100%;">Loading services...</p>
+                </div>
+
+                <div class="additional-services">
+                    <h4>Additional Services:</h4>
+                    <ul data-content-key="additional_services"></ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="main-footer">
+        <div class="container footer-content">
+            <p>&copy; 2025 L & J Integrated Security | ABN 42 534 291 210</p>
+            <p>NSW Master Licence 000102457 | Based in Leeton, NSW</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        fetch('/api/services')
+            .then(response => response.json())
+            .then(data => {
+                const grid = document.getElementById('services-grid');
+                grid.innerHTML = ''; // Clear loading message
+                
+                if (data.length === 0) {
+                    grid.innerHTML = '<p>No services currently listed.</p>';
+                    return;
+                }
+
+                data.forEach(service => {
+                    const card = document.createElement('div');
+                    card.className = 'service-card';
+                    card.innerHTML = `
+                        <h3>${service.title}</h3>
+                        <p>${service.description}</p>
+                    `;
+                    grid.appendChild(card);
+                });
+            })
+            .catch(err => {
+                console.error('Error fetching services:', err);
+                document.getElementById('services-grid').innerHTML = '<p>Unable to load services at this time.</p>';
+            });
+    </script>
+</body>
+</html>

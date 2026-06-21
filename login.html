@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - JS Security</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background: #f4f4f4; }
+        .login-container { background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); width: 300px; }
+        input { width: 100%; padding: 10px; margin: 10px 0; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background: #333; color: white; border: none; cursor: pointer; }
+        button:hover { background: #555; }
+        .error { color: red; text-align: center; display: none; }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h2 style="text-align: center;">Admin Login</h2>
+        <p id="error-msg" class="error">Invalid credentials</p>
+        <form action="/login" method="POST">
+            <input type="email" name="email" placeholder="Email" required>
+            <input type="password" name="password" placeholder="Password" required>
+            <div style="text-align: left; margin-bottom: 15px;">
+                <input type="checkbox" name="remember" id="remember" style="width: auto; margin-right: 5px;">
+                <label for="remember">Remember Me</label>
+            </div>
+            <button type="submit">Login</button>
+        </form>
+        <!-- <p style="text-align: center; font-size: 0.9rem;"><a href="/forgot-password">Forgot Password?</a></p> -->
+        <p style="text-align: center; margin-top: 15px;"><a href="/">Back to Home</a></p>
+    </div>
+    <script>
+        // Show error if query param exists
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.has('error')) {
+            document.getElementById('error-msg').style.display = 'block';
+        }
+        if (urlParams.has('msg') && urlParams.get('msg') === 'reset_sent') {
+            alert('If an account exists with that email, a reset link has been sent.');
+        }
+    </script>
+</body>
+</html>
